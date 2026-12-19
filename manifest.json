@@ -1,4 +1,5 @@
 {
+  "id": "/SnabilAndroid/",
   "name": "سنابل - Snabil",
   "short_name": "سنابل",
   "description": "تطبيق سنابل لإدارة الحسابات والمخزون والعمليات",
@@ -7,27 +8,21 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#f5efe6",
-  "theme_color": "#6d4c3d",
+  "theme_color": "#0b6b63",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "icon192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "icon512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
