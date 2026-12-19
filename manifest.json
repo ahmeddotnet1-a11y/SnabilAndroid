@@ -1,18 +1,33 @@
 {
-  "id": "./index.html",
-  "name": "سنابل لإدارة الأعمال التجارية",
+  "name": "سنابل - Snabil",
   "short_name": "سنابل",
-  "description": "إدارة المخزون والمبيعات والمشتريات والديون والأرشفة الإلكترونية",
+  "description": "تطبيق سنابل لإدارة الحسابات والمخزون والعمليات",
+  "start_url": "/SnabilAndroid/",
+  "scope": "/SnabilAndroid/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5efe6",
+  "theme_color": "#6d4c3d",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#eef2f4",
-  "theme_color": "#0b6b63",
   "icons": [
-    { "src": "icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
