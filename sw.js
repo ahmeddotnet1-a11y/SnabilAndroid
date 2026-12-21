@@ -1,4 +1,4 @@
-const CACHE_NAME = 'snabil-android-v1';
+const CACHE_NAME = 'snabil-android-v2';
 const BASE_PATH = '/SnabilAndroid/';
 
 const ASSETS_TO_CACHE = [
