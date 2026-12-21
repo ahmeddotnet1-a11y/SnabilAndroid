@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0b6b63">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>سنابل لإدارة الأعمال التجارية</title>
 <style>
 :root{--bg:#eef2f4;--card:#fff;--tx:#14212b;--mut:#62717d;--pri:#0b6b63;--pt:#fff;--bd:#dce3e8;--ok:#15803d;--bad:#b91c1c;--wn:#b45309;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -733,8 +733,7 @@ function rsFile(file){
 }
 
 /* ===== نظام الترخيص (12 رقم وحرف - مؤسسة سنابل) ===== */
-const _kB=[83,65,78,65,66,73,76,95,80,79,83,95,50,48,50,54,95,83,69,67,82,69,84,95,75,69,89,95,35,57,57,56,56];
-const LIC_SEC=_kB.map(c=>String.fromCharCode(c)).join('');
+const LIC_PUB={"key_ops":["verify"],"ext":true,"kty":"EC","x":"dNd-UtE5tj0BX90pd1z4xlcPOq4ntsRqUG3d2KiJQuU","y":"MPErv1EEhIjSXG5K0crH3Be_cMtnpndoQ_wnxv5kHnw","crv":"P-256"};
 const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 let LIC=null,LIC_OK=false,LIC_DEV='';
 const kvGet=async k=>{try{if(IDB.db){const v=await IDB.get(k);if(v!=null)return v}}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}};
@@ -770,23 +769,19 @@ function codeToInt(str){
  return n;
 }
 
-async function computeSig(dev,expCode){
- const enc=new TextEncoder();
- const key=await crypto.subtle.importKey('raw',enc.encode(LIC_SEC),{name:'HMAC',hash:'SHA-256'},false,['sign']);
- const sigBuf=await crypto.subtle.sign('HMAC',key,enc.encode(dev+':'+expCode));
- const bytes=new Uint8Array(sigBuf);
- let out='';
- for(let i=0;i<8;i++)out+=ALPH[bytes[i]%32];
- return out;
+const unb32=s=>{let v=0,n=0,o=[];for(const c of s){const i=ALPH.indexOf(c);if(i<0)return null;v=(v<<5)|i;n+=5;if(n>=8){o.push((v>>>(n-8))&255);n-=8;v&=(1<<n)-1}}return new Uint8Array(o)};
+async function sigOk(dev,expCode,sig){
+ const b=unb32(sig);if(!b||b.length!==64)return false;
+ const key=await crypto.subtle.importKey('jwk',LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+ return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b,new TextEncoder().encode('SNB2:'+dev+':'+expCode));
 }
 
 async function licVerify(rawCode,dev){
  const clean=String(rawCode||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
- if(clean.length!==12)return{ok:0,err:'يجب أن يتكون كود التفعيل من 12 رقم وحرف'};
+ if(clean.length===12)return{ok:0,err:'تم تحديث نظام التفعيل. أرسل لنا كود جهازك وكودك القديم لتحصل على كود جديد'};
+ if(clean.length!==107)return{ok:0,err:'الكود ناقص، انسخه كاملاً ثم ألصقه'};
  const expPart=clean.slice(0,4);
- const sigPart=clean.slice(4,12);
- const expectedSig=await computeSig(dev,expPart);
- if(sigPart!==expectedSig)return{ok:0,err:'كود التفعيل غير صحيح أو مخصص لجهاز آخر'};
+ if(!(await sigOk(dev,expPart,clean.slice(4))))return{ok:0,err:'كود التفعيل غير صحيح أو مخصص لجهاز آخر'};
  const daysOffset=codeToInt(expPart);
  if(daysOffset<0)return{ok:0,err:'كود التفعيل غير صالح'};
  const expDate=daysToYmd(ymdToDays('2025-01-01')+daysOffset);
@@ -821,8 +816,8 @@ function actScreen(r){
   <button class="b s" onclick="navigator.clipboard&&navigator.clipboard.writeText('${dev}').then(()=>toast('تم نسخ كود الجهاز'))">نسخ كود الجهاز</button>
   <a class="b" style="text-decoration:none;display:flex;align-items:center;justify-content:center;background:#15803d" href="https://wa.me/249112183640?text=${waMsg}" target="_blank">تواصل واتساب</a>
  </div>
- <label style="margin-top:14px">أدخل كود التفعيل (12 رقم وحرف)</label>
- <input id="actc" maxlength="14" placeholder="XXXX-XXXX-XXXX" style="text-align:center;font:700 18px monospace;letter-spacing:2px;direction:ltr;text-transform:uppercase">
+ <label style="margin-top:14px">ألصق كود التفعيل كاملاً</label>
+ <textarea id="actc" rows="4" style="width:100%;box-sizing:border-box;font:14px monospace;direction:ltr;word-break:break-all"></textarea>
  <p class="bad" id="acte" style="margin:6px 0">${r.err?E(r.err):''}</p>
  <button class="b" onclick="doAct()">تفعيل التطبيق الآن</button>
  <button class="b s" style="margin-top:8px" onclick="bk()">تنزيل نسخة احتياطية من بياناتي</button>
@@ -842,7 +837,7 @@ async function licStart(){
  if(first){render();const left=LIC.exp?Math.round((new Date(LIC.exp+'T00:00:00')-new Date(td()+'T00:00:00'))/864e5):null;if(left!==null&&left<=10)setTimeout(()=>toast('ينتهي الاشتراك السنوي خلال '+left+' يوم، تواصل مع مؤسسة سنابل للتجديد'),700)}
 }
 function renewLic(){
- const c=(prompt('أدخل كود التجديد المكون من 12 رقم وحرف:')||'').trim();if(!c)return;
+ const c=(prompt('ألصق كود التجديد كاملاً:')||'').trim();if(!c)return;
  licVerify(c,LIC_DEV).then(async r=>{if(!r.ok)return toast(r.err||'كود غير صحيح');await kvSet('sb_lic',c);LIC=r.d;toast('تم تجديد الاشتراك السنوي بنجاح');render()});
 }
 const licLine=()=>LIC?`<div class="c"><b>حالة الترخيص (مؤسسة سنابل)</b><p class="mut" style="margin:6px 0">مرخّص لـ: ${E(D.shop)} · ينتهي الاشتراك في: <b>${LIC.exp}</b><br>كود الجهاز: <span style="direction:ltr;display:inline-block;font-family:monospace">${devFmt(LIC_DEV)}</span></p><button class="b s" onclick="renewLic()">تجديد الاشتراك السنوي</button></div>`:'';
